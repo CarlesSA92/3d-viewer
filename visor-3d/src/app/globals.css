@@ -29,7 +29,9 @@ button:focus-visible { outline: 2px solid #b9d9e9; outline-offset: 3px; }
 .format-tag { padding: 6px 9px; border: 1px solid var(--border); border-radius: 5px; color: #bbc9d5; font-size: 10px; letter-spacing: .08em; }
 .canvas-wrap { position: relative; height: min(62vh,590px); min-height: 360px; background: #111820; }
 .viewer-frame:fullscreen .canvas-wrap { flex: 1; height: auto; }
-.canvas-wrap canvas { display: block; touch-action: none; }
+.canvas-wrap canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
+.viewer-canvas-root { position: absolute; inset: 0; }
+.viewer-loading-overlay { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; color: #e8eef4; font-size: 13px; pointer-events: none; }
 .viewer-footer { min-height: 69px; padding: 12px 16px 12px 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-top: 1px solid var(--border); background: #111820; }
 .interaction-hint { margin: 0; color: #97a6b5; font-size: 11px; }
 .interaction-hint span { margin-right: 7px; color: #d4e4ee; }

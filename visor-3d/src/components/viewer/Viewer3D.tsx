@@ -3,16 +3,11 @@
 import { Component, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Environment, Html, OrbitControls, useProgress } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import Model from "./Model";
 
 const MODEL_URL = "/models/test.glb";
-
-function LoadingMessage() {
-  const { progress } = useProgress();
-  return <Html center className="viewer-loading">Cargando modelo… {Math.round(progress)}%</Html>;
-}
 
 class ModelErrorBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -37,12 +32,31 @@ interface Viewer3DProps {
 }
 
 export default function Viewer3D({ onError, wireframe, resetSignal }: Viewer3DProps) {
+  const viewerRoot = useRef<HTMLDivElement>(null);
   const controls = useRef<OrbitControlsImpl>(null);
   const [cameraDistance, setCameraDistance] = useState<number | null>(null);
+  const [modelRadius, setModelRadius] = useState<number | null>(null);
+  const [modelReady, setModelReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const onModelReady = useCallback((radius: number) => {
-    setCameraDistance(Math.max(radius * 3.5, 1));
+    setModelRadius(radius);
+    setModelReady(true);
   }, []);
+
+  useEffect(() => {
+    const root = viewerRoot.current;
+    if (!root || modelRadius === null) return;
+    const updateDistance = () => {
+      if (!root.clientWidth || !root.clientHeight) return;
+      const aspect = root.clientWidth / root.clientHeight;
+      const halfFov = Math.atan(Math.tan(Math.PI / 8) * Math.min(aspect, 1));
+      setCameraDistance(Math.max((modelRadius * 1.15) / Math.sin(halfFov), 1));
+    };
+    const observer = new ResizeObserver(updateDistance);
+    observer.observe(root);
+    updateDistance();
+    return () => observer.disconnect();
+  }, [modelRadius]);
 
   useEffect(() => {
     if (cameraDistance === null || !controls.current) return;
@@ -68,6 +82,7 @@ export default function Viewer3D({ onError, wireframe, resetSignal }: Viewer3DPr
   }, [resetSignal, resetView]);
 
   return (
+    <div className="viewer-canvas-root" ref={viewerRoot}>
     <Canvas
       camera={{ position: [0, 0, 4], fov: 45, near: 0.01, far: 10000 }}
       dpr={[1, 1.75]}
@@ -84,10 +99,9 @@ export default function Viewer3D({ onError, wireframe, resetSignal }: Viewer3DPr
       <ambientLight intensity={1.25} />
       <directionalLight position={[4, 6, 5]} intensity={2.2} castShadow />
       <directionalLight position={[-4, 2, -3]} intensity={0.8} />
-      <Environment preset="city" />
       {!failed && (
         <ModelErrorBoundary onError={() => { setFailed(true); onError(); }}>
-          <Suspense fallback={<LoadingMessage />}>
+          <Suspense fallback={null}>
             <Model url={MODEL_URL} wireframe={wireframe} onReady={onModelReady} />
           </Suspense>
         </ModelErrorBoundary>
@@ -107,5 +121,7 @@ export default function Viewer3D({ onError, wireframe, resetSignal }: Viewer3DPr
         panSpeed={0.8}
       />
     </Canvas>
+    {!modelReady && !failed && <div className="viewer-loading-overlay" role="status">Cargando modelo…</div>}
+    </div>
   );
 }
