@@ -46,6 +46,7 @@ Si el archivo no existe o no se puede cargar, el visor muestra el mensaje **«No
 - Arrastrar con el ratón o un dedo para rotar la cámara.
 - Rueda del ratón o gesto de pellizco para acercar y alejar.
 - Mayús + arrastrar para desplazar la cámara.
+- **Mostrar vistas** para elegir una vista frontal, trasera, lateral, superior o inferior.
 - **Mostrar wireframe** para activar o desactivar la malla superpuesta.
 - **Restablecer vista** para recuperar el encuadre inicial.
 - **Pantalla completa** para ampliar el visor; el botón cambia para salir de ella.
@@ -83,6 +84,6 @@ La aplicación puede desplegarse en Vercel seleccionando `visor-3d/` como direct
 ## Próximas ampliaciones
 
 - Cargar modelos desde una base de datos o almacenamiento en la nube.
-- Rotación automática y vistas predefinidas.
+- Rotación automática.
 - Mostrar dimensiones del modelo y vista explosionada.
 

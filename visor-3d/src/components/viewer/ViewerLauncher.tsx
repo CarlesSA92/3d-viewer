@@ -2,7 +2,9 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useRef, useState } from "react";
+import type { CameraView } from "./Viewer3D";
 import ViewerControls from "./ViewerControls";
+import ViewMenu from "./ViewMenu";
 
 const Viewer3D = dynamic(() => import("./Viewer3D"), {
   ssr: false,
@@ -13,9 +15,13 @@ export default function ViewerLauncher() {
   const [active, setActive] = useState(false);
   const [wireframe, setWireframe] = useState(false);
   const [error, setError] = useState(false);
+  const [modelReady, setModelReady] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
+  const [viewRequest, setViewRequest] = useState<{ view: CameraView } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const viewerRef = useRef<HTMLElement>(null);
+
+  const handleModelReady = useCallback(() => setModelReady(true), []);
 
   const toggleFullscreen = useCallback(async () => {
     if (!viewerRef.current) return;
@@ -58,8 +64,11 @@ export default function ViewerLauncher() {
             <Viewer3D
               wireframe={wireframe}
               resetSignal={resetSignal}
-              onError={() => setError(true)}
+              viewRequest={viewRequest}
+              onReady={handleModelReady}
+              onError={() => { setModelReady(false); setError(true); }}
             />
+            <ViewMenu disabled={!modelReady || error} onSelect={(view) => setViewRequest({ view })} />
             {error && (
               <div className="error-overlay" role="alertdialog" aria-modal="true" aria-labelledby="model-error-title">
                 <div className="error-card">
@@ -78,7 +87,7 @@ export default function ViewerLauncher() {
             <ViewerControls
               wireframe={wireframe}
               onWireframeChange={() => setWireframe((value) => !value)}
-              onReset={() => setResetSignal((value) => value + 1)}
+              onReset={() => { setViewRequest(null); setResetSignal((value) => value + 1); }}
               onFullscreen={toggleFullscreen}
               isFullscreen={isFullscreen}
             />

@@ -13,6 +13,17 @@ import Model from "./Model";
 
 const MODEL_URL = "/models/test.glb";
 
+export type CameraView = "front" | "back" | "left" | "right" | "top" | "bottom";
+
+const VIEW_DIRECTIONS: Record<CameraView, [number, number, number]> = {
+  front: [0, 0, 1],
+  back: [0, 0, -1],
+  left: [-1, 0, 0],
+  right: [1, 0, 0],
+  top: [0, 1, 0],
+  bottom: [0, -1, 0],
+};
+
 function AmbientOcclusion({ radius }: { radius: number | null }) {
   const { gl, scene, camera, size, viewport } = useThree();
   const composer = useRef<EffectComposer | null>(null);
@@ -83,11 +94,13 @@ class ModelErrorBoundary extends Component<{ onError: () => void; children: Reac
 
 interface Viewer3DProps {
   onError: () => void;
+  onReady: () => void;
   wireframe: boolean;
   resetSignal: number;
+  viewRequest: { view: CameraView } | null;
 }
 
-export default function Viewer3D({ onError, wireframe, resetSignal }: Viewer3DProps) {
+export default function Viewer3D({ onError, onReady, wireframe, resetSignal, viewRequest }: Viewer3DProps) {
   const viewerRoot = useRef<HTMLDivElement>(null);
   const controls = useRef<OrbitControlsImpl>(null);
   const [cameraDistance, setCameraDistance] = useState<number | null>(null);
@@ -97,7 +110,8 @@ export default function Viewer3D({ onError, wireframe, resetSignal }: Viewer3DPr
   const onModelReady = useCallback((radius: number) => {
     setModelRadius(radius);
     setModelReady(true);
-  }, []);
+    onReady();
+  }, [onReady]);
 
   useEffect(() => {
     const root = viewerRoot.current;
@@ -136,6 +150,18 @@ export default function Viewer3D({ onError, wireframe, resetSignal }: Viewer3DPr
       resetView();
     }
   }, [resetSignal, resetView]);
+
+  useEffect(() => {
+    if (!viewRequest || cameraDistance === null || !controls.current) return;
+    const [x, y, z] = VIEW_DIRECTIONS[viewRequest.view];
+    const damping = controls.current.enableDamping;
+    controls.current.enableDamping = false;
+    controls.current.update();
+    controls.current.target.set(0, 0, 0);
+    controls.current.object.position.set(x * cameraDistance, y * cameraDistance, z * cameraDistance);
+    controls.current.update();
+    controls.current.enableDamping = damping;
+  }, [viewRequest, cameraDistance]);
 
   return (
     <div className="viewer-canvas-root" ref={viewerRoot}>
