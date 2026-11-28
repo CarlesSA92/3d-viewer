@@ -2,12 +2,68 @@
 
 import { Component, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { SSAOPass } from "three/addons/postprocessing/SSAOPass.js";
 import Model from "./Model";
 
 const MODEL_URL = "/models/test.glb";
+
+function AmbientOcclusion({ radius }: { radius: number | null }) {
+  const { gl, scene, camera, size, viewport } = useThree();
+  const composer = useRef<EffectComposer | null>(null);
+  const occlusion = useRef<SSAOPass | null>(null);
+
+  useEffect(() => {
+    const effectComposer = new EffectComposer(gl);
+    const renderPass = new RenderPass(scene, camera);
+    const aoPass = new SSAOPass(scene, camera, 1, 1, 16);
+    const outputPass = new OutputPass();
+    effectComposer.addPass(renderPass);
+    effectComposer.addPass(aoPass);
+    effectComposer.addPass(outputPass);
+    composer.current = effectComposer;
+    occlusion.current = aoPass;
+    return () => {
+      composer.current = null;
+      occlusion.current = null;
+      aoPass.dispose();
+      aoPass.ssaoMaterial.dispose();
+      aoPass.noiseTexture?.dispose();
+      outputPass.dispose();
+      effectComposer.dispose();
+    };
+  }, [gl, scene, camera]);
+
+  useEffect(() => {
+    if (!composer.current) return;
+    composer.current.setPixelRatio(Math.min(viewport.dpr, 1.25));
+    composer.current.setSize(size.width, size.height);
+  }, [size.width, size.height, viewport.dpr]);
+
+  useEffect(() => {
+    if (!occlusion.current || radius === null) return;
+    occlusion.current.kernelRadius = radius * 0.2;
+    occlusion.current.minDistance = radius * 0.002 / (camera.far - camera.near);
+    occlusion.current.maxDistance = radius * 0.25 / (camera.far - camera.near);
+  }, [radius, camera]);
+
+  useFrame((_, delta) => {
+    if (composer.current && occlusion.current) {
+      occlusion.current.ssaoMaterial.uniforms.cameraProjectionMatrix.value.copy(camera.projectionMatrix);
+      occlusion.current.ssaoMaterial.uniforms.cameraInverseProjectionMatrix.value.copy(camera.projectionMatrixInverse);
+      composer.current.render(delta);
+    } else {
+      gl.render(scene, camera);
+    }
+  }, 1);
+
+  return null;
+}
 
 class ModelErrorBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -86,19 +142,19 @@ export default function Viewer3D({ onError, wireframe, resetSignal }: Viewer3DPr
     <Canvas
       camera={{ position: [0, 0, 4], fov: 45, near: 0.01, far: 10000 }}
       dpr={[1, 1.75]}
-      shadows
       onError={() => {
         setFailed(true);
         onError();
       }}
       onCreated={({ gl }) => {
-        gl.setClearColor("#111820");
+        gl.setClearColor("#111820", 0);
       }}
     >
-      <color attach="background" args={["#111820"]} />
-      <ambientLight intensity={1.25} />
-      <directionalLight position={[4, 6, 5]} intensity={2.2} castShadow />
-      <directionalLight position={[-4, 2, -3]} intensity={0.8} />
+      <hemisphereLight args={["#e6edf2", "#c2cbd1", 1]} />
+      <directionalLight position={[4, 6, 5]} intensity={1.2} />
+      <directionalLight position={[-5, 2, -4]} intensity={0.6} />
+      <directionalLight position={[0, -5, 1]} intensity={0.8} />
+      <AmbientOcclusion radius={modelRadius} />
       {!failed && (
         <ModelErrorBoundary onError={() => { setFailed(true); onError(); }}>
           <Suspense fallback={null}>

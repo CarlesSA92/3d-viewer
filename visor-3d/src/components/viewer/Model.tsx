@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useGLTF } from "@react-three/drei";
-import { Box3, Group, Mesh, MeshBasicMaterial, Sphere, Vector3 } from "three";
+import { Box3, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sphere, Vector3 } from "three";
 
 interface ModelProps {
   url: string;
@@ -27,6 +27,22 @@ export default function Model({ url, wireframe, onReady }: ModelProps) {
   }, [model, onReady]);
 
   useEffect(() => {
+    const material = new MeshStandardMaterial({ color: "#afb3b6", roughness: 0.8, metalness: 0 });
+    const originalMaterials = new Map<Mesh, Mesh["material"]>();
+    model.traverse((object) => {
+      if (!(object instanceof Mesh) || object.name === "viewer-wireframe-overlay") return;
+      originalMaterials.set(object, object.material);
+      object.material = material;
+    });
+    return () => {
+      originalMaterials.forEach((originalMaterial, mesh) => {
+        mesh.material = originalMaterial;
+      });
+      material.dispose();
+    };
+  }, [model]);
+
+  useEffect(() => {
     const meshes: Mesh[] = [];
     model.traverse((object) => {
       if (!(object instanceof Mesh)) return;
@@ -49,10 +65,10 @@ export default function Model({ url, wireframe, onReady }: ModelProps) {
         const overlay = new Mesh(
           object.geometry,
           new MeshBasicMaterial({
-            color: "#d9e5ed",
+            color: "#000000",
             wireframe: true,
             transparent: true,
-            opacity: 0.58,
+            opacity: 1,
             depthWrite: false,
             polygonOffset: true,
             polygonOffsetFactor: -1,
