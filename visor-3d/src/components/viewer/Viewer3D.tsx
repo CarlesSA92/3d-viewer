@@ -164,7 +164,7 @@ export default function Viewer3D({ onError, onReady, wireframe, resetSignal, vie
   }, [viewRequest, cameraDistance]);
 
   return (
-    <div className="viewer-canvas-root" ref={viewerRoot}>
+    <div className="absolute inset-0 [&_canvas]:!h-full [&_canvas]:!w-full [&_canvas]:block [&_canvas]:touch-none" ref={viewerRoot}>
     <Canvas
       camera={{ position: [0, 0, 4], fov: 45, near: 0.01, far: 10000 }}
       dpr={[1, 1.75]}
@@ -203,7 +203,7 @@ export default function Viewer3D({ onError, onReady, wireframe, resetSignal, vie
         panSpeed={0.8}
       />
     </Canvas>
-    {!modelReady && !failed && <div className="viewer-loading-overlay" role="status">Cargando modelo…</div>}
+    {!modelReady && !failed && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center text-[13px] text-[#e8eef4]" role="status">Cargando modelo…</div>}
     </div>
   );
 }
