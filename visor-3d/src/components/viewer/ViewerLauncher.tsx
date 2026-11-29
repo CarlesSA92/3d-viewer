@@ -13,7 +13,7 @@ const Viewer3D = dynamic(() => import("./Viewer3D"), {
 });
 
 const primaryButton = "cursor-pointer rounded border border-[#f2ca50] bg-[#f2ca50] px-[17px] py-3 font-[var(--font-jetbrains-mono)] text-xs font-medium text-[#3c2f00] transition-[background,transform,box-shadow] duration-[180ms] hover:-translate-y-px hover:bg-[#ffe088] hover:shadow-[inset_0_1px_0_rgba(255,255,255,.25)] motion-reduce:transition-none";
-const dimensionFormatter = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 3 });
+const dimensionFormatter = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
 
 export default function ViewerLauncher() {
   const [active, setActive] = useState(false);
@@ -60,7 +60,7 @@ export default function ViewerLauncher() {
   return (
     <main className="mx-auto w-[min(1120px,calc(100%_-_40px))] pt-[62px] pb-9 max-[760px]:w-[min(620px,calc(100%_-_24px))] max-[760px]:pt-[34px]">
       <header className="mb-7 ml-1 max-[760px]:mb-5">
-        <div className="font-[var(--font-jetbrains-mono)] text-[10px] font-medium tracking-[0.05em] text-[#f2ca50]">VISOR DE PRODUCTO · FASE 1</div>
+        <div className="font-[var(--font-jetbrains-mono)] text-[10px] font-medium tracking-[0.05em] text-[#f2ca50]">VISOR DE PRODUCTO</div>
         <h1 className="mt-2.5 mb-1.5 font-[var(--font-space-grotesk)] text-[30px] font-bold sm:text-[43px]">Visor 3D</h1>
         <p className="m-0 text-sm text-[#a1a1a1]">Explora el modelo desde cualquier ángulo.</p>
       </header>
@@ -79,7 +79,7 @@ export default function ViewerLauncher() {
           <div className="flex min-h-[76px] items-center justify-between border-b border-[#ffffff10] bg-[#1c1b1b] px-[22px] py-4">
             <div>
               <span className="font-[var(--font-jetbrains-mono)] text-[9px] font-medium tracking-[0.05em] text-[#d0c5af]"><i className="mr-[7px] mb-px inline-block h-1.5 w-1.5 rounded-full bg-[#f2ca50]" /> MODELO 3D</span>
-              <h2 className="mt-[5px] mb-0 font-[var(--font-space-grotesk)] text-[15px] font-semibold">Cubo de calibración</h2>
+              <h2 className="mt-[5px] mb-0 font-[var(--font-space-grotesk)] text-[15px] font-semibold">test.glb</h2>
             </div>
             <span className="rounded-sm border border-[#4d4635] px-[9px] py-1.5 font-[var(--font-jetbrains-mono)] text-[10px] text-[#d0c5af]">GLB</span>
           </div>
