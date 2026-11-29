@@ -2,19 +2,23 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
 import { Box3, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sphere, Vector3 } from "three";
 
+export interface ModelDimensions {
+  width: number;
+  height: number;
+  depth: number;
+}
+
 interface ModelProps {
-  url: string;
+  scene: Group;
   wireframe: boolean;
-  onReady: (radius: number) => void;
+  onReady: (radius: number, dimensions: ModelDimensions) => void;
   autoRotate?: boolean;
   resetSignal?: number;
 }
 
-export default function Model({ url, wireframe, onReady, autoRotate = false, resetSignal = 0 }: ModelProps) {
-  const { scene } = useGLTF(url);
+export default function Model({ scene, wireframe, onReady, autoRotate = false, resetSignal = 0 }: ModelProps) {
   const model = useMemo(() => scene.clone(true), [scene]);
   const group = useRef<Group>(null);
   const rotationGroup = useRef<Group>(null);
@@ -33,11 +37,12 @@ export default function Model({ url, wireframe, onReady, autoRotate = false, res
     if (!group.current) return;
     group.current.position.set(0, 0, 0);
     group.current.updateWorldMatrix(true, false);
-    const bounds = new Box3().setFromObject(model);
+    const bounds = new Box3().setFromObject(model, true);
     const center = bounds.getCenter(new Vector3());
+    const size = bounds.getSize(new Vector3());
     group.current.position.copy(center).negate();
     const radius = bounds.getBoundingSphere(new Sphere()).radius;
-    onReady(radius);
+    onReady(radius, { width: size.x, height: size.y, depth: size.z });
   }, [model, onReady]);
 
   useEffect(() => {

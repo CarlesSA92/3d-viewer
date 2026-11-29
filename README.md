@@ -2,7 +2,9 @@
 
 Proyecto inicial de un visor web interactivo de modelos 3D, pensado para integrarse más adelante en una tienda online de productos para impresión 3D. Permite visualizar modelos GLB/GLTF y manipular la cámara desde escritorio o dispositivos táctiles.
 
-
+<p align="center">
+    <img src="Visor3D-visual.png" alt="Visor3D" width="50%">
+</p>
 
 ## Stack tecnológico
 
@@ -39,6 +41,15 @@ Proyecto inicial de un visor web interactivo de modelos 3D, pensado para integra
 - Los menús laterales son desplegables y al abrir uno se cierra el otro.
 - Migración de los estilos de la interfaz a utilidades Tailwind CSS.
 
+### Fase 4: dimensiones, estilo visual y compatibilidad
+
+- Cálculo automático de las dimensiones del modelo a partir de sus límites geométricos iniciales.
+- Visualización de ancho (eje X), largo (eje Z) y alto (eje Y), en milímetros. Las medidas no cambian al girar la pieza ni la cámara.
+- Las medidas aparecen en el pie del visor cuando el modelo termina de cargar y se ocultan si falla la carga.
+
+- Actualización de la interfaz con la paleta Forge & Fidelity: superficies oscuras, acentos dorados y controles con acabado translúcido.
+- Tipografía Space Grotesk para titulares, Hanken Grotesk para texto y JetBrains Mono para etiquetas y medidas técnicas.
+
 ## Requisitos
 
 - Node.js compatible con la versión de Next.js instalada (Node.js 20.9 o superior recomendado).
@@ -69,6 +80,19 @@ visor-3d/public/models/test.glb
 El nombre del archivo configurado actualmente es `test.glb`. Para usar otro, actualiza la ruta configurada en `src/components/viewer/Viewer3D.tsx`.
 
 Si el archivo no existe o no se puede cargar, el visor muestra el mensaje **«No hay modelo 3D para visualizar»** y permite volver a intentar. El visor aplica actualmente un material gris mate sin texturas a las mallas del modelo.
+
+### Escala de las dimensiones
+
+El cubo de calibración mide 20 × 20 × 20 unidades en el archivo y representa 20 × 20 × 20 mm. Por ello, el factor `MODEL_MILLIMETERS_PER_UNIT`, configurado junto a la ruta del modelo en `src/components/viewer/Viewer3D.tsx`, es actualmente **1 mm por unidad**.
+
+La configuración actual es:
+
+```ts
+const MODEL_URL = "/models/test.glb";
+const MODEL_MILLIMETERS_PER_UNIT = 1;
+```
+
+Las dimensiones mostradas corresponden a la caja envolvente del modelo en su orientación inicial y se redondean a un máximo de tres decimales. Para otro archivo, verifica su escala de exportación y ajusta el factor si es necesario: el cubo no permite determinar automáticamente la escala real de modelos exportados con otras unidades. Por ejemplo, si una unidad del archivo representa un metro, el factor debe ser 1000 mm por unidad. Comprueba las medidas antes de utilizarlas para impresión.
 
 ### Controles del visor
 
@@ -114,5 +138,6 @@ La aplicación puede desplegarse en Vercel seleccionando `visor-3d/` como direct
 ## Próximas ampliaciones
 
 - Cargar modelos desde una base de datos o almacenamiento en la nube.
-- Mostrar dimensiones del modelo y vista explosionada.
+- Mostrar una vista explosionada de modelos compuestos por piezas.
+- Añadir pruebas automatizadas permanentes para las interacciones y las dimensiones.
 
