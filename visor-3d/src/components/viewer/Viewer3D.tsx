@@ -4,7 +4,9 @@ import { Component, Suspense, useCallback, useEffect, useRef, useState } from "r
 import type { ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
+import { DRACOLoader, GLTFLoader, MeshoptDecoder } from "three-stdlib";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import type { Group } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
@@ -110,6 +112,7 @@ export default function Viewer3D({ onError, onReady, wireframe, autoRotate, rese
   const [modelRadius, setModelRadius] = useState<number | null>(null);
   const [modelReady, setModelReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [modelScene, setModelScene] = useState<Group | null>(null);
   const onModelReady = useCallback((radius: number, dimensions: ModelDimensions) => {
     setModelRadius(radius);
     setModelReady(true);
@@ -119,6 +122,27 @@ export default function Viewer3D({ onError, onReady, wireframe, autoRotate, rese
       depth: dimensions.depth * MODEL_MILLIMETERS_PER_UNIT,
     });
   }, [onReady]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.5/");
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
+    loader.setMeshoptDecoder(typeof MeshoptDecoder === "function" ? MeshoptDecoder() : MeshoptDecoder);
+    loader.loadAsync(MODEL_URL)
+      .then(({ scene }) => {
+        if (!cancelled) setModelScene(scene);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setFailed(true);
+          onError();
+        }
+      })
+      .finally(() => dracoLoader.dispose());
+    return () => { cancelled = true; };
+  }, [onError]);
 
   useEffect(() => {
     const root = viewerRoot.current;
@@ -188,10 +212,10 @@ export default function Viewer3D({ onError, onReady, wireframe, autoRotate, rese
       <directionalLight position={[-5, 2, -4]} intensity={0.6} />
       <directionalLight position={[0, -5, 1]} intensity={0.8} />
       <AmbientOcclusion radius={modelRadius} />
-      {!failed && (
+      {!failed && modelScene && (
         <ModelErrorBoundary onError={() => { setFailed(true); onError(); }}>
           <Suspense fallback={null}>
-            <Model url={MODEL_URL} wireframe={wireframe} autoRotate={autoRotate} resetSignal={resetSignal} onReady={onModelReady} />
+            <Model scene={modelScene} wireframe={wireframe} autoRotate={autoRotate} resetSignal={resetSignal} onReady={onModelReady} />
           </Suspense>
         </ModelErrorBoundary>
       )}

@@ -41,6 +41,7 @@ Proyecto inicial de un visor web interactivo de modelos 3D, pensado para integra
 
 - Cálculo automático de las dimensiones del modelo a partir de sus límites geométricos iniciales.
 - Visualización de ancho (eje X), largo (eje Z) y alto (eje Y), en milímetros. Las medidas no cambian al girar la pieza ni la cámara.
+- Las medidas aparecen en el pie del visor cuando el modelo termina de cargar y se ocultan si falla la carga.
 
 ## Requisitos
 
@@ -76,6 +77,13 @@ Si el archivo no existe o no se puede cargar, el visor muestra el mensaje **«No
 ### Escala de las dimensiones
 
 El cubo de calibración mide 20 × 20 × 20 unidades en el archivo y representa 20 × 20 × 20 mm. Por ello, el factor `MODEL_MILLIMETERS_PER_UNIT`, configurado junto a la ruta del modelo en `src/components/viewer/Viewer3D.tsx`, es actualmente **1 mm por unidad**.
+
+La configuración actual es:
+
+```ts
+const MODEL_URL = "/models/test.glb";
+const MODEL_MILLIMETERS_PER_UNIT = 1;
+```
 
 Las dimensiones mostradas corresponden a la caja envolvente del modelo en su orientación inicial y se redondean a un máximo de tres decimales. Para otro archivo, verifica su escala de exportación y ajusta el factor si es necesario: el cubo no permite determinar automáticamente la escala real de modelos exportados con otras unidades. Por ejemplo, si una unidad del archivo representa un metro, el factor debe ser 1000 mm por unidad. Comprueba las medidas antes de utilizarlas para impresión.
 
@@ -124,4 +132,5 @@ La aplicación puede desplegarse en Vercel seleccionando `visor-3d/` como direct
 
 - Cargar modelos desde una base de datos o almacenamiento en la nube.
 - Mostrar una vista explosionada de modelos compuestos por piezas.
+- Añadir pruebas automatizadas permanentes para las interacciones y las dimensiones.
 

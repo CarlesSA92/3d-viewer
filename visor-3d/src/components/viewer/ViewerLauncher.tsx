@@ -33,6 +33,14 @@ export default function ViewerLauncher() {
     setModelReady(true);
   }, []);
 
+  const handleModelError = useCallback(() => {
+    setModelReady(false);
+    setDimensions(null);
+    setAutoRotate(false);
+    setOpenMenu(null);
+    setError(true);
+  }, []);
+
   useEffect(() => {
     const handleFullscreenChange = () => setIsFullscreen(document.fullscreenElement === viewerRef.current);
     document.addEventListener("fullscreenchange", handleFullscreenChange);
@@ -82,7 +90,7 @@ export default function ViewerLauncher() {
               resetSignal={resetSignal}
               viewRequest={viewRequest}
               onReady={handleModelReady}
-              onError={() => { setModelReady(false); setDimensions(null); setAutoRotate(false); setOpenMenu(null); setError(true); }}
+              onError={handleModelError}
             />
             <ViewMenu
               disabled={!modelReady || error}
