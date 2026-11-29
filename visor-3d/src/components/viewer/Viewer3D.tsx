@@ -204,10 +204,10 @@ export default function Viewer3D({ onError, onReady, wireframe, autoRotate, rese
         onError();
       }}
       onCreated={({ gl }) => {
-        gl.setClearColor("#111820", 0);
+        gl.setClearColor("#131313", 0);
       }}
     >
-      <hemisphereLight args={["#e6edf2", "#c2cbd1", 1]} />
+      <hemisphereLight args={["#e5e2e1", "#4d4635", 1]} />
       <directionalLight position={[4, 6, 5]} intensity={1.2} />
       <directionalLight position={[-5, 2, -4]} intensity={0.6} />
       <directionalLight position={[0, -5, 1]} intensity={0.8} />
@@ -234,7 +234,7 @@ export default function Viewer3D({ onError, onReady, wireframe, autoRotate, rese
         panSpeed={0.8}
       />
     </Canvas>
-    {!modelReady && !failed && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center text-[13px] text-[#e8eef4]" role="status">Cargando modelo…</div>}
+    {!modelReady && !failed && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center text-[13px] text-[#e5e2e1]" role="status">Cargando modelo…</div>}
     </div>
   );
 }
