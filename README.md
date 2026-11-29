@@ -37,11 +37,14 @@ Proyecto inicial de un visor web interactivo de modelos 3D, pensado para integra
 - Los menús laterales son desplegables y al abrir uno se cierra el otro.
 - Migración de los estilos de la interfaz a utilidades Tailwind CSS.
 
-### Fase 4: dimensiones
+### Fase 4: dimensiones, estilo visual y compatibilidad
 
 - Cálculo automático de las dimensiones del modelo a partir de sus límites geométricos iniciales.
 - Visualización de ancho (eje X), largo (eje Z) y alto (eje Y), en milímetros. Las medidas no cambian al girar la pieza ni la cámara.
 - Las medidas aparecen en el pie del visor cuando el modelo termina de cargar y se ocultan si falla la carga.
+
+- Actualización de la interfaz con la paleta Forge & Fidelity: superficies oscuras, acentos dorados y controles con acabado translúcido.
+- Tipografía Space Grotesk para titulares, Hanken Grotesk para texto y JetBrains Mono para etiquetas y medidas técnicas.
 
 ## Requisitos
 
