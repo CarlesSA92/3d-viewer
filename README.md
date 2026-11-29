@@ -29,11 +29,12 @@ Proyecto inicial de un visor web interactivo de modelos 3D, pensado para integra
 - Material gris mate sin texturas e iluminación de estudio con luz ambiental, principal y de relleno, incluida una luz inferior.
 - Oclusión ambiental en pantalla (SSAO) para resaltar cavidades, sin descargar HDRI ni recursos externos.
 
-### Fase 3: vistas y estilos
+### Fase 3: vistas, controles y estilos
 
 - Menú lateral desplegable con vistas frontal, trasera, lateral izquierda, lateral derecha, superior e inferior.
 - Cada vista centra la cámara en la pieza y recupera el encuadre inicial; la cámara sigue disponible para manipulación manual.
-- Menú lateral derecho con rotación automática de la pieza sobre el eje vertical Y, wireframe, restablecimiento y pantalla completa.
+- Menú lateral derecho con rotación automática de la pieza sobre el eje vertical Y, wireframe, restablecimiento y pantalla completa. Al desactivar la rotación, la pieza conserva su orientación actual.
+- Los menús laterales son desplegables y al abrir uno se cierra el otro.
 - Migración de los estilos de la interfaz a utilidades Tailwind CSS.
 
 ## Requisitos
@@ -73,7 +74,8 @@ Si el archivo no existe o no se puede cargar, el visor muestra el mensaje **«No
 - Rueda del ratón o gesto de pellizco para acercar y alejar.
 - Mayús + arrastrar para desplazar la cámara.
 - **Mostrar vistas** para elegir una vista frontal, trasera, lateral, superior o inferior.
-- **Mostrar controles** abre el menú derecho, donde se puede activar o desactivar la rotación automática y el wireframe.
+- **Mostrar controles** abre el menú derecho. **Rotación automática** hace girar la pieza sobre el eje vertical Y, independientemente de los controles de cámara; al desactivarla, la pieza se detiene en su posición actual.
+- **Wireframe** activa o desactiva la malla negra superpuesta al modelo sólido.
 - **Restablecer vista** recupera el encuadre y la orientación iniciales, y desactiva la rotación automática y el wireframe.
 - **Pantalla completa** amplía el visor; el botón cambia para salir de ella.
 
