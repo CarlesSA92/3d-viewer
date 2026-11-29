@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import type { CameraView } from "./Viewer3D";
 
@@ -13,8 +12,7 @@ const views: { view: CameraView; label: string }[] = [
   { view: "bottom", label: "Inferior" },
 ];
 
-export default function ViewMenu({ disabled, onSelect }: { disabled: boolean; onSelect: (view: CameraView) => void }) {
-  const [open, setOpen] = useState(false);
+export default function ViewMenu({ disabled, open, onToggle, onSelect }: { disabled: boolean; open: boolean; onToggle: () => void; onSelect: (view: CameraView) => void }) {
   const expanded = open && !disabled;
 
   return (
@@ -33,7 +31,7 @@ export default function ViewMenu({ disabled, onSelect }: { disabled: boolean; on
         aria-expanded={expanded}
         aria-controls="camera-views"
         disabled={disabled}
-        onClick={() => setOpen((value) => !value)}
+        onClick={onToggle}
       >
         <ChevronRight className={`transition-transform duration-[180ms] motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} size={20} aria-hidden="true" />
       </button>

@@ -96,11 +96,12 @@ interface Viewer3DProps {
   onError: () => void;
   onReady: () => void;
   wireframe: boolean;
+  autoRotate: boolean;
   resetSignal: number;
   viewRequest: { view: CameraView } | null;
 }
 
-export default function Viewer3D({ onError, onReady, wireframe, resetSignal, viewRequest }: Viewer3DProps) {
+export default function Viewer3D({ onError, onReady, wireframe, autoRotate, resetSignal, viewRequest }: Viewer3DProps) {
   const viewerRoot = useRef<HTMLDivElement>(null);
   const controls = useRef<OrbitControlsImpl>(null);
   const [cameraDistance, setCameraDistance] = useState<number | null>(null);
@@ -184,7 +185,7 @@ export default function Viewer3D({ onError, onReady, wireframe, resetSignal, vie
       {!failed && (
         <ModelErrorBoundary onError={() => { setFailed(true); onError(); }}>
           <Suspense fallback={null}>
-            <Model url={MODEL_URL} wireframe={wireframe} onReady={onModelReady} />
+            <Model url={MODEL_URL} wireframe={wireframe} autoRotate={autoRotate} resetSignal={resetSignal} onReady={onModelReady} />
           </Suspense>
         </ModelErrorBoundary>
       )}

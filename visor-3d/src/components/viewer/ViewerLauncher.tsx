@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { CameraView } from "./Viewer3D";
 import ViewerControls from "./ViewerControls";
 import ViewMenu from "./ViewMenu";
@@ -16,21 +16,28 @@ const primaryButton = "cursor-pointer rounded-lg border border-[#d8e8f0] bg-[#d8
 export default function ViewerLauncher() {
   const [active, setActive] = useState(false);
   const [wireframe, setWireframe] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(false);
   const [error, setError] = useState(false);
   const [modelReady, setModelReady] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
   const [viewRequest, setViewRequest] = useState<{ view: CameraView } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<"views" | "controls" | null>(null);
   const viewerRef = useRef<HTMLElement>(null);
 
   const handleModelReady = useCallback(() => setModelReady(true), []);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => setIsFullscreen(document.fullscreenElement === viewerRef.current);
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, []);
 
   const toggleFullscreen = useCallback(async () => {
     if (!viewerRef.current) return;
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await viewerRef.current.requestFullscreen();
-      setIsFullscreen(Boolean(document.fullscreenElement));
     } catch {
       // Fullscreen may be unavailable in embedded or restricted browser contexts.
     }
@@ -65,12 +72,30 @@ export default function ViewerLauncher() {
           <div className="relative h-[min(62vh,590px)] min-h-[360px] bg-[#111820] group-[&:fullscreen]:h-auto group-[&:fullscreen]:flex-1 max-[760px]:h-[55vh] max-[760px]:min-h-[340px]">
             <Viewer3D
               wireframe={wireframe}
+              autoRotate={autoRotate}
               resetSignal={resetSignal}
               viewRequest={viewRequest}
               onReady={handleModelReady}
-              onError={() => { setModelReady(false); setError(true); }}
+              onError={() => { setModelReady(false); setAutoRotate(false); setOpenMenu(null); setError(true); }}
             />
-            <ViewMenu disabled={!modelReady || error} onSelect={(view) => setViewRequest({ view })} />
+            <ViewMenu
+              disabled={!modelReady || error}
+              open={openMenu === "views"}
+              onToggle={() => setOpenMenu((value) => value === "views" ? null : "views")}
+              onSelect={(view) => setViewRequest({ view })}
+            />
+            <ViewerControls
+              disabled={!modelReady || error}
+              open={openMenu === "controls"}
+              onToggle={() => setOpenMenu((value) => value === "controls" ? null : "controls")}
+              autoRotate={autoRotate}
+              onAutoRotateChange={() => setAutoRotate((value) => !value)}
+              wireframe={wireframe}
+              onWireframeChange={() => setWireframe((value) => !value)}
+              onReset={() => { setAutoRotate(false); setWireframe(false); setViewRequest(null); setResetSignal((value) => value + 1); }}
+              onFullscreen={toggleFullscreen}
+              isFullscreen={isFullscreen}
+            />
             {error && (
               <div className="absolute inset-0 z-30 grid place-items-center bg-[#05090db8] p-5 backdrop-blur-[5px]" role="alertdialog" aria-modal="true" aria-labelledby="model-error-title">
                 <div className="w-[min(400px,100%)] rounded-[13px] border border-[#dce8f126] bg-[#151e28] px-[26px] py-[30px] text-center shadow-[0_20px_70px_rgba(0,0,0,.4)]">
@@ -86,13 +111,6 @@ export default function ViewerLauncher() {
           </div>
           <footer className="flex min-h-[69px] items-center justify-between gap-3.5 border-t border-[#cfdceb1f] bg-[#111820] py-3 pr-4 pl-[22px] max-[760px]:flex-col max-[760px]:items-stretch max-[760px]:p-3">
             <p className="m-0 text-[11px] text-[#97a6b5] max-[760px]:text-center max-[760px]:text-[10px] max-[760px]:leading-[1.6]"><span className="mr-[7px] text-[#d4e4ee]" aria-hidden="true">↔</span> Arrastra para rotar <b className="mx-[5px] text-[#546575]">·</b> Rueda o pellizca para zoom <b className="mx-[5px] text-[#546575]">·</b> Mayús + arrastrar para desplazar</p>
-            <ViewerControls
-              wireframe={wireframe}
-              onWireframeChange={() => setWireframe((value) => !value)}
-              onReset={() => { setViewRequest(null); setResetSignal((value) => value + 1); }}
-              onFullscreen={toggleFullscreen}
-              isFullscreen={isFullscreen}
-            />
           </footer>
         </section>
       )}

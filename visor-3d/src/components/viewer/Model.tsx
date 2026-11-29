@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { Box3, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sphere, Vector3 } from "three";
 
@@ -8,12 +9,25 @@ interface ModelProps {
   url: string;
   wireframe: boolean;
   onReady: (radius: number) => void;
+  autoRotate?: boolean;
+  resetSignal?: number;
 }
 
-export default function Model({ url, wireframe, onReady }: ModelProps) {
+export default function Model({ url, wireframe, onReady, autoRotate = false, resetSignal = 0 }: ModelProps) {
   const { scene } = useGLTF(url);
   const model = useMemo(() => scene.clone(true), [scene]);
   const group = useRef<Group>(null);
+  const rotationGroup = useRef<Group>(null);
+
+  useFrame((_, delta) => {
+    if (autoRotate && rotationGroup.current) {
+      rotationGroup.current.rotation.y += Math.min(delta, 0.1) * 0.5;
+    }
+  });
+
+  useEffect(() => {
+    if (rotationGroup.current) rotationGroup.current.rotation.y = 0;
+  }, [resetSignal]);
 
   useEffect(() => {
     if (!group.current) return;
@@ -80,5 +94,5 @@ export default function Model({ url, wireframe, onReady }: ModelProps) {
     });
   }, [model, wireframe]);
 
-  return <group ref={group}><primitive object={model} /></group>;
+  return <group ref={rotationGroup}><group ref={group}><primitive object={model} /></group></group>;
 }
