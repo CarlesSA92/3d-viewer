@@ -2,6 +2,8 @@
 
 Proyecto inicial de un visor web interactivo de modelos 3D, pensado para integrarse más adelante en una tienda online de productos para impresión 3D. Permite visualizar modelos GLB/GLTF y manipular la cámara desde escritorio o dispositivos táctiles.
 
+
+
 ## Stack tecnológico
 
 - Next.js con App Router
