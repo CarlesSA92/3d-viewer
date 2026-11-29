@@ -1,6 +1,8 @@
 # Visor 3D web
 
-Proyecto inicial de un visor web interactivo de modelos 3D, pensado para integrarse más adelante en una tienda online de productos para impresión 3D. La primera fase permite visualizar un modelo GLB/GLTF y manipular la cámara desde escritorio o dispositivos táctiles.
+Proyecto inicial de un visor web interactivo de modelos 3D, pensado para integrarse más adelante en una tienda online de productos para impresión 3D. Permite visualizar modelos GLB/GLTF y manipular la cámara desde escritorio o dispositivos táctiles.
+
+
 
 ## Stack tecnológico
 
@@ -9,6 +11,33 @@ Proyecto inicial de un visor web interactivo de modelos 3D, pensado para integra
 - Three.js
 - React Three Fiber
 - Drei
+- Tailwind CSS y Lucide React
+
+## Funcionalidades por fase
+
+### Fase 1: visor básico
+
+- Aplicación con App Router y componentes organizados bajo `visor-3d/src/`.
+- Carga del visor y del modelo bajo demanda, tras pulsar el botón de activación. Los componentes 3D se ejecutan en el navegador.
+- Modelo de calibración GLB, centrado y encuadrado automáticamente sobre un fondo oscuro uniforme.
+- OrbitControls para rotar, ampliar, reducir y desplazar la cámara con ratón o controles táctiles.
+- Wireframe superpuesto, pantalla completa y restablecimiento del encuadre inicial.
+- Indicador de carga y modal de error con opción de volver a intentar cuando el modelo no está disponible.
+- Interfaz adaptable a escritorio y móvil.
+
+### Fase 2: apariencia e iluminación
+
+- Wireframe negro para mejorar el contraste sobre la pieza.
+- Material gris mate sin texturas e iluminación de estudio con luz ambiental, principal y de relleno, incluida una luz inferior.
+- Oclusión ambiental en pantalla (SSAO) para resaltar cavidades, sin descargar HDRI ni recursos externos.
+
+### Fase 3: vistas, controles y estilos
+
+- Menú lateral desplegable con vistas frontal, trasera, lateral izquierda, lateral derecha, superior e inferior.
+- Cada vista centra la cámara en la pieza y recupera el encuadre inicial; la cámara sigue disponible para manipulación manual.
+- Menú lateral derecho con rotación automática de la pieza sobre el eje vertical Y, wireframe, restablecimiento y pantalla completa. Al desactivar la rotación, la pieza conserva su orientación actual.
+- Los menús laterales son desplegables y al abrir uno se cierra el otro.
+- Migración de los estilos de la interfaz a utilidades Tailwind CSS.
 
 ## Requisitos
 
@@ -39,16 +68,18 @@ visor-3d/public/models/test.glb
 
 El nombre del archivo configurado actualmente es `test.glb`. Para usar otro, actualiza la ruta configurada en `src/components/viewer/Viewer3D.tsx`.
 
-Si el archivo no existe o no se puede cargar, el visor muestra el mensaje **«No hay modelo 3D para visualizar»** y permite volver a intentar.
+Si el archivo no existe o no se puede cargar, el visor muestra el mensaje **«No hay modelo 3D para visualizar»** y permite volver a intentar. El visor aplica actualmente un material gris mate sin texturas a las mallas del modelo.
 
 ### Controles del visor
 
 - Arrastrar con el ratón o un dedo para rotar la cámara.
 - Rueda del ratón o gesto de pellizco para acercar y alejar.
 - Mayús + arrastrar para desplazar la cámara.
-- **Mostrar wireframe** para activar o desactivar la malla superpuesta.
-- **Restablecer vista** para recuperar el encuadre inicial.
-- **Pantalla completa** para ampliar el visor; el botón cambia para salir de ella.
+- **Mostrar vistas** para elegir una vista frontal, trasera, lateral, superior o inferior.
+- **Mostrar controles** abre el menú derecho. **Rotación automática** hace girar la pieza sobre el eje vertical Y, independientemente de los controles de cámara; al desactivarla, la pieza se detiene en su posición actual.
+- **Wireframe** activa o desactiva la malla negra superpuesta al modelo sólido.
+- **Restablecer vista** recupera el encuadre y la orientación iniciales, y desactiva la rotación automática y el wireframe.
+- **Pantalla completa** amplía el visor; el botón cambia para salir de ella.
 
 ## Estructura principal
 
@@ -83,6 +114,5 @@ La aplicación puede desplegarse en Vercel seleccionando `visor-3d/` como direct
 ## Próximas ampliaciones
 
 - Cargar modelos desde una base de datos o almacenamiento en la nube.
-- Rotación automática y vistas predefinidas.
 - Mostrar dimensiones del modelo y vista explosionada.
 

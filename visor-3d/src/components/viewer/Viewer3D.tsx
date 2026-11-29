@@ -13,6 +13,17 @@ import Model from "./Model";
 
 const MODEL_URL = "/models/test.glb";
 
+export type CameraView = "front" | "back" | "left" | "right" | "top" | "bottom";
+
+const VIEW_DIRECTIONS: Record<CameraView, [number, number, number]> = {
+  front: [0, 0, 1],
+  back: [0, 0, -1],
+  left: [-1, 0, 0],
+  right: [1, 0, 0],
+  top: [0, 1, 0],
+  bottom: [0, -1, 0],
+};
+
 function AmbientOcclusion({ radius }: { radius: number | null }) {
   const { gl, scene, camera, size, viewport } = useThree();
   const composer = useRef<EffectComposer | null>(null);
@@ -83,11 +94,14 @@ class ModelErrorBoundary extends Component<{ onError: () => void; children: Reac
 
 interface Viewer3DProps {
   onError: () => void;
+  onReady: () => void;
   wireframe: boolean;
+  autoRotate: boolean;
   resetSignal: number;
+  viewRequest: { view: CameraView } | null;
 }
 
-export default function Viewer3D({ onError, wireframe, resetSignal }: Viewer3DProps) {
+export default function Viewer3D({ onError, onReady, wireframe, autoRotate, resetSignal, viewRequest }: Viewer3DProps) {
   const viewerRoot = useRef<HTMLDivElement>(null);
   const controls = useRef<OrbitControlsImpl>(null);
   const [cameraDistance, setCameraDistance] = useState<number | null>(null);
@@ -97,7 +111,8 @@ export default function Viewer3D({ onError, wireframe, resetSignal }: Viewer3DPr
   const onModelReady = useCallback((radius: number) => {
     setModelRadius(radius);
     setModelReady(true);
-  }, []);
+    onReady();
+  }, [onReady]);
 
   useEffect(() => {
     const root = viewerRoot.current;
@@ -137,8 +152,20 @@ export default function Viewer3D({ onError, wireframe, resetSignal }: Viewer3DPr
     }
   }, [resetSignal, resetView]);
 
+  useEffect(() => {
+    if (!viewRequest || cameraDistance === null || !controls.current) return;
+    const [x, y, z] = VIEW_DIRECTIONS[viewRequest.view];
+    const damping = controls.current.enableDamping;
+    controls.current.enableDamping = false;
+    controls.current.update();
+    controls.current.target.set(0, 0, 0);
+    controls.current.object.position.set(x * cameraDistance, y * cameraDistance, z * cameraDistance);
+    controls.current.update();
+    controls.current.enableDamping = damping;
+  }, [viewRequest, cameraDistance]);
+
   return (
-    <div className="viewer-canvas-root" ref={viewerRoot}>
+    <div className="absolute inset-0 [&_canvas]:!h-full [&_canvas]:!w-full [&_canvas]:block [&_canvas]:touch-none" ref={viewerRoot}>
     <Canvas
       camera={{ position: [0, 0, 4], fov: 45, near: 0.01, far: 10000 }}
       dpr={[1, 1.75]}
@@ -158,7 +185,7 @@ export default function Viewer3D({ onError, wireframe, resetSignal }: Viewer3DPr
       {!failed && (
         <ModelErrorBoundary onError={() => { setFailed(true); onError(); }}>
           <Suspense fallback={null}>
-            <Model url={MODEL_URL} wireframe={wireframe} onReady={onModelReady} />
+            <Model url={MODEL_URL} wireframe={wireframe} autoRotate={autoRotate} resetSignal={resetSignal} onReady={onModelReady} />
           </Suspense>
         </ModelErrorBoundary>
       )}
@@ -177,7 +204,7 @@ export default function Viewer3D({ onError, wireframe, resetSignal }: Viewer3DPr
         panSpeed={0.8}
       />
     </Canvas>
-    {!modelReady && !failed && <div className="viewer-loading-overlay" role="status">Cargando modelo…</div>}
+    {!modelReady && !failed && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center text-[13px] text-[#e8eef4]" role="status">Cargando modelo…</div>}
     </div>
   );
 }

@@ -23,7 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       lang="es"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="m-0 flex min-h-full flex-col bg-[radial-gradient(ellipse_at_50%_5%,#18232e_0%,#0b1016_55%)] font-[Arial,Helvetica,sans-serif] text-[#edf2f7] [color-scheme:dark] [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-[3px] [&_button:focus-visible]:outline-[#b9d9e9]">{children}</body>
     </html>
   );
 }
