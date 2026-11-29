@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CameraView } from "./Viewer3D";
+import type { ModelDimensions } from "./Model";
 import ViewerControls from "./ViewerControls";
 import ViewMenu from "./ViewMenu";
 
@@ -12,6 +13,7 @@ const Viewer3D = dynamic(() => import("./Viewer3D"), {
 });
 
 const primaryButton = "cursor-pointer rounded-lg border border-[#d8e8f0] bg-[#d8e8f0] px-[17px] py-3 font-bold text-[#14202a] transition-[background,transform] duration-[180ms] hover:-translate-y-px hover:bg-[#eff8fc] motion-reduce:transition-none";
+const dimensionFormatter = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 3 });
 
 export default function ViewerLauncher() {
   const [active, setActive] = useState(false);
@@ -19,13 +21,17 @@ export default function ViewerLauncher() {
   const [autoRotate, setAutoRotate] = useState(false);
   const [error, setError] = useState(false);
   const [modelReady, setModelReady] = useState(false);
+  const [dimensions, setDimensions] = useState<ModelDimensions | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
   const [viewRequest, setViewRequest] = useState<{ view: CameraView } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [openMenu, setOpenMenu] = useState<"views" | "controls" | null>(null);
   const viewerRef = useRef<HTMLElement>(null);
 
-  const handleModelReady = useCallback(() => setModelReady(true), []);
+  const handleModelReady = useCallback((modelDimensions: ModelDimensions) => {
+    setDimensions(modelDimensions);
+    setModelReady(true);
+  }, []);
 
   useEffect(() => {
     const handleFullscreenChange = () => setIsFullscreen(document.fullscreenElement === viewerRef.current);
@@ -76,7 +82,7 @@ export default function ViewerLauncher() {
               resetSignal={resetSignal}
               viewRequest={viewRequest}
               onReady={handleModelReady}
-              onError={() => { setModelReady(false); setAutoRotate(false); setOpenMenu(null); setError(true); }}
+              onError={() => { setModelReady(false); setDimensions(null); setAutoRotate(false); setOpenMenu(null); setError(true); }}
             />
             <ViewMenu
               disabled={!modelReady || error}
@@ -111,6 +117,13 @@ export default function ViewerLauncher() {
           </div>
           <footer className="flex min-h-[69px] items-center justify-between gap-3.5 border-t border-[#cfdceb1f] bg-[#111820] py-3 pr-4 pl-[22px] max-[760px]:flex-col max-[760px]:items-stretch max-[760px]:p-3">
             <p className="m-0 text-[11px] text-[#97a6b5] max-[760px]:text-center max-[760px]:text-[10px] max-[760px]:leading-[1.6]"><span className="mr-[7px] text-[#d4e4ee]" aria-hidden="true">↔</span> Arrastra para rotar <b className="mx-[5px] text-[#546575]">·</b> Rueda o pellizca para zoom <b className="mx-[5px] text-[#546575]">·</b> Mayús + arrastrar para desplazar</p>
+            {dimensions && !error && (
+              <dl className="grid w-full max-w-[290px] grid-cols-3 gap-x-3 max-[760px]:max-w-none" aria-label="Dimensiones del modelo">
+                <div className="min-w-0"><dt className="text-[10px] text-[#97a6b5]">Ancho</dt><dd className="m-0 break-all text-[13px] font-medium tabular-nums text-[#e1e8ed]">{dimensionFormatter.format(dimensions.width)} mm</dd></div>
+                <div className="min-w-0"><dt className="text-[10px] text-[#97a6b5]">Largo</dt><dd className="m-0 break-all text-[13px] font-medium tabular-nums text-[#e1e8ed]">{dimensionFormatter.format(dimensions.depth)} mm</dd></div>
+                <div className="min-w-0"><dt className="text-[10px] text-[#97a6b5]">Alto</dt><dd className="m-0 break-all text-[13px] font-medium tabular-nums text-[#e1e8ed]">{dimensionFormatter.format(dimensions.height)} mm</dd></div>
+              </dl>
+            )}
           </footer>
         </section>
       )}

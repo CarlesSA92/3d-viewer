@@ -10,8 +10,10 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { SSAOPass } from "three/addons/postprocessing/SSAOPass.js";
 import Model from "./Model";
+import type { ModelDimensions } from "./Model";
 
 const MODEL_URL = "/models/test.glb";
+const MODEL_MILLIMETERS_PER_UNIT = 1;
 
 export type CameraView = "front" | "back" | "left" | "right" | "top" | "bottom";
 
@@ -94,7 +96,7 @@ class ModelErrorBoundary extends Component<{ onError: () => void; children: Reac
 
 interface Viewer3DProps {
   onError: () => void;
-  onReady: () => void;
+  onReady: (dimensions: ModelDimensions) => void;
   wireframe: boolean;
   autoRotate: boolean;
   resetSignal: number;
@@ -108,10 +110,14 @@ export default function Viewer3D({ onError, onReady, wireframe, autoRotate, rese
   const [modelRadius, setModelRadius] = useState<number | null>(null);
   const [modelReady, setModelReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const onModelReady = useCallback((radius: number) => {
+  const onModelReady = useCallback((radius: number, dimensions: ModelDimensions) => {
     setModelRadius(radius);
     setModelReady(true);
-    onReady();
+    onReady({
+      width: dimensions.width * MODEL_MILLIMETERS_PER_UNIT,
+      height: dimensions.height * MODEL_MILLIMETERS_PER_UNIT,
+      depth: dimensions.depth * MODEL_MILLIMETERS_PER_UNIT,
+    });
   }, [onReady]);
 
   useEffect(() => {
